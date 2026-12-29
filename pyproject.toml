@@ -148,4 +148,4 @@ convention = "google"
 fixture-parentheses = true
 
 [tool.setuptools.package-data]
-attractors = ["py.typed"]
+attractors = ["py.typed", "themes/*.json"]

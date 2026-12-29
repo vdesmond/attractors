@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="https://res.cloudinary.com/vdesmond/image/upload/c_thumb,w_800,g_face/attractors_y4tepz.gif">
+  <img src="https://raw.githubusercontent.com/vdesmond/attractors/main/docs/assets/banner.webp" width="800" alt="attractors">
   <h1>attractors</h1>
   <em>in chaos, emerges beauty</em>
   <p>
@@ -62,7 +62,7 @@ plotter.visualize(trajectory)
 plt.show()
 ```
 
-Check out some [examples](examples/) for more inspiration. The [banner.py](examples/banner.py) for example was the code used to generate the README banner!
+Check out some [examples](examples/) for more inspiration. The [banner.py](examples/banner.py) for example was the code used to generate the original README banner!
 
 For a deeper dive into the package's capabilities, explore the complete [documentation](https://attractors.vdesmond.com/).
 
