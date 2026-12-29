@@ -49,7 +49,7 @@ plugins:
         python:
           options:
             show_source: true
-            show_type_annotations: true
+            show_signature_annotations: true
             members_order: source
             docstring_style: google
             show_root_toc_entry: true

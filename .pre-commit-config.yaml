@@ -8,6 +8,7 @@ repos:
     rev: "v4.6.0"
     hooks:
       - id: check-added-large-files
+        exclude: ^docs/assets/banner\.webp$
       - id: check-case-conflict
       - id: check-merge-conflict
       - id: check-symlinks

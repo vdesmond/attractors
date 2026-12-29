@@ -1,9 +1,24 @@
 name: CI
+
 on:
-  push:
-    branches: ["main"]
   pull_request:
     branches: ["main"]
+    paths: &code-paths
+      - "src/**"
+      - "tests/**"
+      - "examples/**"
+      - "pyproject.toml"
+      - "uv.lock"
+      - "README.md" # packaged as the PyPI description
+      - "scripts/**"
+      - ".github/workflows/ci.yml"
+  push:
+    branches: ["main"]
+    paths: *code-paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -11,12 +26,7 @@ concurrency:
 
 jobs:
   lint:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
-        python-version: ["3.11", "3.12", "3.13"]
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
 
@@ -25,84 +35,74 @@ jobs:
         with:
           enable-cache: true
           cache-dependency-glob: "uv.lock"
-
-      - name: Set up Python ${{ matrix.python-version }}
-        run: uv python install ${{ matrix.python-version }}
+          python-version: "3.13"
 
       - name: Install dependencies
-        run: uv sync --all-groups
+        run: uv sync --locked --all-groups
 
       - name: Format
-        run: uv run ruff format
+        run: uv run --no-sync ruff format --check
 
       - name: Lint
-        run: uv run ruff check --fix --exit-non-zero-on-fix .
+        run: uv run --no-sync ruff check .
 
       - name: Type check
-        run: uv run mypy src/
+        run: uv run --no-sync mypy src/
 
   test:
     needs: lint
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.11", "3.12", "3.13"]
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        # Every supported Python on Linux, plus the newest one on macOS and Windows.
+        include:
+          - { os: ubuntu-latest, python-version: "3.11" }
+          - { os: ubuntu-latest, python-version: "3.12" }
+          - { os: ubuntu-latest, python-version: "3.13", coverage: true }
+          - { os: macos-latest, python-version: "3.13" }
+          - { os: windows-latest, python-version: "3.13" }
     runs-on: ${{ matrix.os }}
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v6
+      - uses: actions/checkout@v6
 
       - name: Install uv
         uses: astral-sh/setup-uv@v7
         with:
           enable-cache: true
           cache-dependency-glob: "uv.lock"
-
-      - name: Set up Python ${{ matrix.python-version }}
-        run: uv python install ${{ matrix.python-version }}
+          python-version: ${{ matrix.python-version }}
 
       - name: Install the project
-        run: uv sync --group dev
+        run: uv sync --locked --group dev
 
       - name: Run tests
-        run: |
-          uv run pytest -ra --cov --cov-report=xml --cov-report=term --junitxml=junit.xml --durations=20 tests
+        run: uv run --no-sync pytest -ra --cov --cov-report=xml --cov-report=term --junitxml=junit.xml --durations=20 tests
 
       - name: Upload coverage reports to Codecov
+        if: ${{ matrix.coverage }}
         uses: codecov/codecov-action@v5
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
 
       - name: Upload test results to Codecov
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.coverage }}
         uses: codecov/test-results-action@v1
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
 
-  docs:
-    needs: test
+  package:
+    needs: lint
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
 
-      - name: Install uv
-        uses: astral-sh/setup-uv@v7
-        with:
-          enable-cache: true
+      - name: Build sdist and wheel
+        run: pipx run build
 
       - name: Set up Python
-        run: uv python install 3.12
-
-      - name: Install docs dependencies
-        run: uv sync --group docs
-
-      - name: Setup Git
-        uses: qoomon/actions--setup-git@v1
+        uses: actions/setup-python@v6
         with:
-          user: bot # Uses github-actions[bot]
+          python-version: "3.13" # the runner's own Python has no prebuilt numpy<2.3
 
-      - name: Build and deploy docs
-        run: uv run mkdocs gh-deploy --force
+      - name: Smoke test the built wheel
+        run: bash scripts/smoke_test_wheel.sh dist

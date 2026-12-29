@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "attractors"
-version = "2.0.1"
+version = "2.0.2"
 authors = [
   { name = "vdesmond", email = "vignesh.desmond@gmail.com" },
 ]
@@ -88,6 +88,7 @@ disable_error_code = ["misc"]
 [[tool.mypy.overrides]]
 module = "numba.*"
 ignore_missing_imports = true
+follow_imports = "skip" # numba's partial annotations do not model njit() correctly
 
 [[tool.mypy.overrides]]
 module = "attractors.*"
@@ -98,7 +99,7 @@ disallow_incomplete_defs = true
 src = ["src"]
 exclude = []
 line-length = 100
-extend-exclude = ["docs"]
+extend-exclude = ["docs", "*.md"]
 
 [tool.ruff.format]
 docstring-code-format = true
@@ -148,4 +149,4 @@ convention = "google"
 fixture-parentheses = true
 
 [tool.setuptools.package-data]
-attractors = ["py.typed"]
+attractors = ["py.typed", "themes/*.json"]

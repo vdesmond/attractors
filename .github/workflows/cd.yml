@@ -5,8 +5,9 @@ on:
   push:
     tags:
       - 'v*'
-    branches:
-      - main
+
+permissions:
+  contents: read
 
 jobs:
   dist:
@@ -16,6 +17,9 @@ jobs:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
+      - name: Check that the tag matches the package version
+        if: startsWith(github.ref, 'refs/tags/')
+        run: grep -qxF "version = \"${GITHUB_REF_NAME#v}\"" pyproject.toml
       - name: Build sdist and wheel
         run: pipx run build
       - uses: actions/upload-artifact@v6
@@ -23,9 +27,17 @@ jobs:
           path: dist
       - name: Check products
         run: pipx run twine check dist/*
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.13" # the runner's own Python has no prebuilt numpy<2.3
+      - name: Smoke test the built wheel
+        run: bash scripts/smoke_test_wheel.sh dist
 
   create-release:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     needs: [dist]
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
     steps:

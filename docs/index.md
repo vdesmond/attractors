@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="https://res.cloudinary.com/vdesmond/image/upload/c_thumb,w_800,g_face/attractors_y4tepz.gif">
+  <img src="https://raw.githubusercontent.com/vdesmond/attractors/main/docs/assets/banner.webp" width="800" alt="attractors">
   <h1>attractors</h1>
   <em>in chaos, emerges beauty</em>
   <p>
