@@ -11,7 +11,7 @@ pip install attractors
 For users who prefer modern Python packaging tools, you can also install using [uv](https://github.com/astral-sh/uv):
 
 ```bash
-uv install attractors
+uv add attractors
 ```
 
 ### System Requirements
