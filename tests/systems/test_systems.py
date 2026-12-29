@@ -58,7 +58,7 @@ class TestSystemRegistry:
         system = SystemRegistry.get(system_name)
 
         invalid_params = np.array([1.0])
-        with pytest.raises(ValueError, match="Expected .* parameters"):
+        with pytest.raises(ValueError, match=r"Expected .* parameters"):
             system.set_params(invalid_params)
 
     def test_system_state_validation(self):
