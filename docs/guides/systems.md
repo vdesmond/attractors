@@ -1,270 +1,107 @@
-# Systems Guide
+# Systems
 
-## Overview
+Strange attractor systems are defined by their differential equations. *attractors* comes with 20+ pre-defined systems, all of them registered in the `SystemRegistry`.
 
-Systems in the attractors package represent chaotic dynamical systems - mathematical models defined by differential equations that exhibit complex, unpredictable behavior despite being deterministic.
-
-## Architecture
-
-### System Structure
-
-Each system in attractors is defined by:
-
-1. **Differential Equations**: The mathematical model (ODEs) that govern the system's evolution
-2. **Parameters**: System-specific constants that control behavior
-3. **Initial Conditions**: Starting state of the system
-4. **Dimension**: Spatial dimension (2D or 3D)
-
-### The Registry Pattern
-
-All systems are registered in the `SystemRegistry`, which provides:
-
-- **Centralized lookup**: `SystemRegistry.get("lorenz")`
-- **Discoverability**: `SystemRegistry.list_systems()`
-- **Consistent interface**: All systems follow the same API
-
-### System Definition Example
+## Basic usage
 
 ```python
-from __future__ import annotations
+from attractors import SolverRegistry, SystemRegistry, integrate_system
 
-import numpy as np
-from numba import njit
-from attractors.systems.registry import SystemRegistry
-
-@njit
-def equations(state: np.ndarray, _t: float, params: dict) -> np.ndarray:
-    """Lorenz system equations."""
-    x, y, z = state
-    sigma = params["sigma"]
-    rho = params["rho"]
-    beta = params["beta"]
-
-    dx_dt = sigma * (y - x)
-    dy_dt = x * (rho - z) - y
-    dz_dt = x * y - beta * z
-
-    return np.array([dx_dt, dy_dt, dz_dt])
-
-SystemRegistry.register(
-    name="lorenz",
-    equations=equations,
-    default_params={"sigma": 10.0, "rho": 28.0, "beta": 8/3},
-    default_initial_conditions=np.array([1.0, 1.0, 1.0]),
-    dimension=3,
-)
-```
-
-## Using Systems
-
-### Basic Usage
-
-```python
-from attractors import SystemRegistry, SolverRegistry, integrate_system
-
-# Get a system from the registry
 system = SystemRegistry.get("lorenz")
-
-# Inspect system properties
-print(f"Dimension: {system.dimension}")
-print(f"Parameters: {system.params}")
-print(f"Initial conditions: {system.initial_conditions}")
-
-# Integrate the system
 solver = SolverRegistry.get("rk4")
+
 trajectory, time = integrate_system(system, solver, steps=10000, dt=0.01)
 ```
 
-### Customizing Parameters
+To obtain the 3D coordinates of an attractor, we need to solve 3 non-linear ODEs, one for each dimension. The solution can be derived via approximation using the [Runge-Kutta](https://en.wikipedia.org/wiki/Runge%E2%80%93Kutta_methods) methods. In the above snippet, `trajectory` contains the X, Y and Z coordinates for each step, and `time` contains the corresponding time points.
 
-```python
-# Get system with custom parameters
-system = SystemRegistry.get("lorenz", sigma=16.0, rho=45.92, beta=4.0)
+Numba compiles the system the first time it is used, so there is an initial overhead.
 
-# Or modify after creation
-system = SystemRegistry.get("lorenz")
-system.params["rho"] = 99.96
-```
+## Parameters and initial coordinates
 
-### Custom Initial Conditions
+Each system comes with default parameters and initial coordinates. They can be changed as follows:
 
 ```python
 import numpy as np
 
-system = SystemRegistry.get("lorenz")
-system.initial_conditions = np.array([10.0, 10.0, 10.0])
+system.set_params(np.array([10.0, 99.96, 8 / 3]))
+system.set_init_coord(np.array([10.0, 10.0, 10.0]))
 ```
 
-## Available Systems
+The parameters should be in the same order as `system.param_names`.
 
-The package includes 20+ strange attractors. List all available systems:
+!!! note
 
-```python
-from attractors import SystemRegistry
+    `SystemRegistry.get` returns the same instance every time, so any changes will persist. To keep the defaults, create a copy instead:
 
-systems = SystemRegistry.list_systems()
-print(systems)  # ['lorenz', 'rossler', 'thomas', ...]
-```
+    ```python
+    from dataclasses import replace
 
-### System Categories
+    system = SystemRegistry.get("rossler")
+    custom = replace(system, params=np.array([0.1, 0.1, 14.0]))
+    ```
 
-**Classic Attractors**:
-- `lorenz`: The iconic butterfly attractor
-- `rossler`: Continuous-time chaotic system with one non-linearity
-- `chen`: Lorenz-like system discovered in 1999
+## Available systems
 
-**Rare Gems**:
-- `thomas`: Cyclically symmetric attractor
-- `aizawa`: Seven-parameter system with rich dynamics
-- `halvorsen`: Three-dimensional cyclically symmetric system
+A list of systems can be obtained via `SystemRegistry.list_systems()`.
 
-See the full list in the [API documentation](../api.md).
+| System | Default parameters |
+| --- | --- |
+| `bouali_type_1` | k=0.02, b=0.2, mu=0.4, p=10, q=0.1, s=50 |
+| `bouali_type_2` | a=4, b=1, c=1.4, s=2.8, alpha=1, beta=1 |
+| `bouali_type_3` | gamma=1, mu=0.001, alpha=3, beta=2.2 |
+| `burke_shaw` | s=10, v=4.272 |
+| `chen` | a=35, b=3, c=28 |
+| `chen_lee` | a=5, b=-10, c=-0.38 |
+| `chen_lu` | a=36, b=3, c=17 |
+| `dadras` | a=3, b=2.7, c=1.7, d=2, h=9 |
+| `dequan_li` | a=40, c=1.833, d=0.16, e=0.65, k=55, f=20 |
+| `finance` | a=0, b=0.1, c=1 |
+| `hadley` | a=0.2, b=4, f=8, g=1 |
+| `halvorsen` | a=1.89 |
+| `langford` | alpha=0.95, beta=0.7, lmbda=0.6, omega=3.5, rho=0.25, epsilon=0.1 |
+| `lorenz` | sigma=10, rho=28, beta=2.6667 |
+| `lotka_volterra` | a=2.9851, b=3, c=2 |
+| `moore_spiegel` | t=20, r=100 |
+| `newton_leipnik` | alpha=0.4, beta=0.175 |
+| `nose_hoover` | a=1 |
+| `rabinovich_fabrikant` | alpha=1.1, gamma=0.87 |
+| `rikitake` | a=5, mu=2 |
+| `rossler` | a=0.2, b=0.2, c=5.7 |
+| `rucklidge` | k=2, alpha=6.7 |
+| `sakarya` | a=0.4, b=0.3 |
+| `shimizu_morioka` | a=0.45, B=0.75 |
+| `thomas` | b=0.208 |
+| `three_cell_cnn` | p1=1.24, p2=1.1, r=4.4, s=3.21 |
+| `wang_sun` | a=0.2, b=-0.01, c=1, d=-0.4, e=-1, f=-1 |
+| `yu_wang` | a=10, b=40, c=2, d=2.5 |
 
-## Performance Considerations
+## Step size
 
-### Numba JIT Compilation
+`dt=0.01` works for all of the above systems with `rk4`. With larger step sizes, some systems can diverge (`dequan_li` and `yu_wang` do at `dt=0.05`).
 
-All system equations are decorated with `@njit` (Numba's no-python JIT compiler):
+## Adding a new system
 
-- **First call**: Compilation overhead (~1 second)
-- **Subsequent calls**: Native-speed execution (~100x faster than pure Python)
-
-```python
-# First integration: ~1 second (includes compilation)
-trajectory1, _ = integrate_system(system, solver, steps=10000, dt=0.01)
-
-# Second integration: ~0.01 seconds (compiled)
-trajectory2, _ = integrate_system(system, solver, steps=10000, dt=0.01)
-```
-
-### Choosing Step Size (dt)
-
-The integration step size affects:
-
-- **Accuracy**: Smaller `dt` = more accurate
-- **Performance**: Larger `dt` = faster
-- **Stability**: Too large `dt` can cause divergence
-
-**Guidelines**:
-- Start with `dt=0.01` for most systems
-- For stiff systems, use `dt=0.001`
-- For long trajectories, use adaptive solvers like `rk45`
-
-```python
-# High accuracy (slow)
-trajectory, _ = integrate_system(system, solver, steps=100000, dt=0.001)
-
-# Balanced (recommended)
-trajectory, _ = integrate_system(system, solver, steps=10000, dt=0.01)
-
-# Fast preview (may be inaccurate)
-trajectory, _ = integrate_system(system, solver, steps=1000, dt=0.1)
-```
-
-## Creating Custom Systems
-
-See the [Contributing Guide](../../CONTRIBUTING.md#contributing-new-attractors) for detailed instructions on adding new attractors.
-
-### Quick Template
+New systems can be added easily with the registry:
 
 ```python
-from __future__ import annotations
+from attractors.type_defs import Vector
 
-import numpy as np
-from numba import njit
-from attractors.systems.registry import SystemRegistry
 
-@njit
-def my_system_equations(state: np.ndarray, _t: float, params: dict) -> np.ndarray:
-    x, y, z = state
-    a = params["a"]
-
-    dx_dt = # your equation
-    dy_dt = # your equation
-    dz_dt = # your equation
-
-    return np.array([dx_dt, dy_dt, dz_dt])
-
-SystemRegistry.register(
+@SystemRegistry.register(
     name="my_system",
-    equations=my_system_equations,
-    default_params={"a": 1.0},
-    default_initial_conditions=np.array([1.0, 1.0, 1.0]),
-    dimension=3,
+    default_params=np.array([1.0, 1.0, 1.0]),
+    param_names=["a", "b", "c"],
+    init_coord=np.array([0.1, 0.1, 0.1]),
+    reference="Sprott, J. C. (1994), case B",
 )
+def my_system(state: Vector, params: Vector) -> Vector:
+    x, y, z = state
+    a, b, c = params
+    return np.array([a * y * z, x - b * y, c - x * y], dtype=np.float64)
+
+
+trajectory, _ = integrate_system(SystemRegistry.get("my_system"), solver, steps=10000, dt=0.01)
 ```
 
-## Advanced Topics
-
-### System Stability
-
-Not all parameter combinations produce chaotic behavior. Some may:
-
-- Converge to fixed points
-- Diverge to infinity
-- Exhibit periodic behavior
-
-Always validate new parameter sets:
-
-```python
-trajectory, _ = integrate_system(system, solver, steps=10000, dt=0.01)
-
-# Check for divergence
-assert np.all(np.isfinite(trajectory)), "System diverged!"
-
-# Check for boundedness
-max_val = np.max(np.abs(trajectory))
-assert max_val < 1e6, f"System unbounded: max value = {max_val}"
-```
-
-### Chaotic Behavior Verification
-
-Verify sensitive dependence on initial conditions:
-
-```python
-import numpy as np
-
-system1 = SystemRegistry.get("lorenz")
-system2 = SystemRegistry.get("lorenz")
-
-# Tiny perturbation
-system2.initial_conditions = system1.initial_conditions + 1e-8
-
-# Integrate both
-traj1, _ = integrate_system(system1, solver, steps=5000, dt=0.01)
-traj2, _ = integrate_system(system2, solver, steps=5000, dt=0.01)
-
-# Calculate divergence
-distance = np.linalg.norm(traj1 - traj2, axis=1)
-
-# Should show exponential divergence initially
-print(f"Final separation: {distance[-1]:.6f}")  # Should be >> 1e-8
-```
-
-## Troubleshooting
-
-### Common Issues
-
-**System diverges to infinity**:
-- Reduce `dt`
-- Check parameter values
-- Verify initial conditions
-
-**Results not reproducible**:
-- Ensure same `dt` and `steps`
-- Check NumPy/Numba versions
-- Numerical errors accumulate over long integrations
-
-**Compilation warnings**:
-- Normal on first run (Numba JIT compilation)
-- Ignored on subsequent runs
-
-**Performance slower than expected**:
-- First run includes compilation time
-- Use `@njit(cache=True)` for persistent compilation (advanced)
-
-## See Also
-
-- [Solvers Guide](solvers.md) - Numerical integration methods
-- [Visualization Guide](visualization.md) - Plotting trajectories
-- [API Reference](../api.md) - Complete API documentation
+To add a system to the package itself, check out the [contributing guide](https://github.com/vdesmond/attractors/blob/main/CONTRIBUTING.md#contributing-new-attractors).
