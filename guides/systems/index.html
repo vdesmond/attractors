@@ -79,6 +79,11 @@
     <label class="md-overlay" for="__drawer"></label>
     <div data-md-component="skip">
       
+        
+        <a href="#systems" class="md-skip">
+          Skip to content
+        </a>
+      
     </div>
     <div data-md-component="announce">
       
@@ -330,6 +335,19 @@
       <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
       
       
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  <span class="md-ellipsis">
+    Systems
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
       
       <a href="./" class="md-nav__link md-nav__link--active">
         
@@ -340,6 +358,70 @@
   
 
       </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#basic-usage" class="md-nav__link">
+    <span class="md-ellipsis">
+      Basic usage
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#parameters-and-initial-coordinates" class="md-nav__link">
+    <span class="md-ellipsis">
+      Parameters and initial coordinates
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#available-systems" class="md-nav__link">
+    <span class="md-ellipsis">
+      Available systems
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#step-size" class="md-nav__link">
+    <span class="md-ellipsis">
+      Step size
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adding-a-new-system" class="md-nav__link">
+    <span class="md-ellipsis">
+      Adding a new system
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -410,6 +492,61 @@
   
   
   
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#basic-usage" class="md-nav__link">
+    <span class="md-ellipsis">
+      Basic usage
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#parameters-and-initial-coordinates" class="md-nav__link">
+    <span class="md-ellipsis">
+      Parameters and initial coordinates
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#available-systems" class="md-nav__link">
+    <span class="md-ellipsis">
+      Available systems
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#step-size" class="md-nav__link">
+    <span class="md-ellipsis">
+      Step size
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adding-a-new-system" class="md-nav__link">
+    <span class="md-ellipsis">
+      Adding a new system
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
   
 </nav>
                   </div>
@@ -427,12 +564,182 @@
   
 
 
-  <h1>Systems</h1>
-
-<div class="admonition warning">
-<p class="admonition-title">Warning</p>
-<p>Documentation in progress</p>
+<h1 id="systems">Systems<a class="headerlink" href="#systems" title="Permanent link">¤</a></h1>
+<p>Strange attractor systems are defined by their differential equations. <em>attractors</em> comes with 20+ pre-defined systems, all of them registered in the <code>SystemRegistry</code>.</p>
+<h2 id="basic-usage">Basic usage<a class="headerlink" href="#basic-usage" title="Permanent link">¤</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">attractors</span><span class="w"> </span><span class="kn">import</span> <span class="n">SolverRegistry</span><span class="p">,</span> <span class="n">SystemRegistry</span><span class="p">,</span> <span class="n">integrate_system</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">system</span> <span class="o">=</span> <span class="n">SystemRegistry</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;lorenz&quot;</span><span class="p">)</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">solver</span> <span class="o">=</span> <span class="n">SolverRegistry</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;rk4&quot;</span><span class="p">)</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">trajectory</span><span class="p">,</span> <span class="n">time</span> <span class="o">=</span> <span class="n">integrate_system</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">solver</span><span class="p">,</span> <span class="n">steps</span><span class="o">=</span><span class="mi">10000</span><span class="p">,</span> <span class="n">dt</span><span class="o">=</span><span class="mf">0.01</span><span class="p">)</span>
+</code></pre></div>
+<p>To obtain the 3D coordinates of an attractor, we need to solve 3 non-linear ODEs, one for each dimension. The solution can be derived via approximation using the <a href="https://en.wikipedia.org/wiki/Runge%E2%80%93Kutta_methods">Runge-Kutta</a> methods. In the above snippet, <code>trajectory</code> contains the X, Y and Z coordinates for each step, and <code>time</code> contains the corresponding time points.</p>
+<p>Numba compiles the system the first time it is used, so there is an initial overhead.</p>
+<h2 id="parameters-and-initial-coordinates">Parameters and initial coordinates<a class="headerlink" href="#parameters-and-initial-coordinates" title="Permanent link">¤</a></h2>
+<p>Each system comes with default parameters and initial coordinates. They can be changed as follows:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">system</span><span class="o">.</span><span class="n">set_params</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">10.0</span><span class="p">,</span> <span class="mf">99.96</span><span class="p">,</span> <span class="mi">8</span> <span class="o">/</span> <span class="mi">3</span><span class="p">]))</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">system</span><span class="o">.</span><span class="n">set_init_coord</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">10.0</span><span class="p">,</span> <span class="mf">10.0</span><span class="p">,</span> <span class="mf">10.0</span><span class="p">]))</span>
+</code></pre></div>
+<p>The parameters should be in the same order as <code>system.param_names</code>.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p><code>SystemRegistry.get</code> returns the same instance every time, so any changes will persist. To keep the defaults, create a copy instead:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">replace</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">system</span> <span class="o">=</span> <span class="n">SystemRegistry</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;rossler&quot;</span><span class="p">)</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">custom</span> <span class="o">=</span> <span class="n">replace</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">params</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="mf">14.0</span><span class="p">]))</span>
+</code></pre></div>
 </div>
+<h2 id="available-systems">Available systems<a class="headerlink" href="#available-systems" title="Permanent link">¤</a></h2>
+<p>A list of systems can be obtained via <code>SystemRegistry.list_systems()</code>.</p>
+<table>
+<thead>
+<tr>
+<th>System</th>
+<th>Default parameters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bouali_type_1</code></td>
+<td>k=0.02, b=0.2, mu=0.4, p=10, q=0.1, s=50</td>
+</tr>
+<tr>
+<td><code>bouali_type_2</code></td>
+<td>a=4, b=1, c=1.4, s=2.8, alpha=1, beta=1</td>
+</tr>
+<tr>
+<td><code>bouali_type_3</code></td>
+<td>gamma=1, mu=0.001, alpha=3, beta=2.2</td>
+</tr>
+<tr>
+<td><code>burke_shaw</code></td>
+<td>s=10, v=4.272</td>
+</tr>
+<tr>
+<td><code>chen</code></td>
+<td>a=35, b=3, c=28</td>
+</tr>
+<tr>
+<td><code>chen_lee</code></td>
+<td>a=5, b=-10, c=-0.38</td>
+</tr>
+<tr>
+<td><code>chen_lu</code></td>
+<td>a=36, b=3, c=17</td>
+</tr>
+<tr>
+<td><code>dadras</code></td>
+<td>a=3, b=2.7, c=1.7, d=2, h=9</td>
+</tr>
+<tr>
+<td><code>dequan_li</code></td>
+<td>a=40, c=1.833, d=0.16, e=0.65, k=55, f=20</td>
+</tr>
+<tr>
+<td><code>finance</code></td>
+<td>a=0, b=0.1, c=1</td>
+</tr>
+<tr>
+<td><code>hadley</code></td>
+<td>a=0.2, b=4, f=8, g=1</td>
+</tr>
+<tr>
+<td><code>halvorsen</code></td>
+<td>a=1.89</td>
+</tr>
+<tr>
+<td><code>langford</code></td>
+<td>alpha=0.95, beta=0.7, lmbda=0.6, omega=3.5, rho=0.25, epsilon=0.1</td>
+</tr>
+<tr>
+<td><code>lorenz</code></td>
+<td>sigma=10, rho=28, beta=2.6667</td>
+</tr>
+<tr>
+<td><code>lotka_volterra</code></td>
+<td>a=2.9851, b=3, c=2</td>
+</tr>
+<tr>
+<td><code>moore_spiegel</code></td>
+<td>t=20, r=100</td>
+</tr>
+<tr>
+<td><code>newton_leipnik</code></td>
+<td>alpha=0.4, beta=0.175</td>
+</tr>
+<tr>
+<td><code>nose_hoover</code></td>
+<td>a=1</td>
+</tr>
+<tr>
+<td><code>rabinovich_fabrikant</code></td>
+<td>alpha=1.1, gamma=0.87</td>
+</tr>
+<tr>
+<td><code>rikitake</code></td>
+<td>a=5, mu=2</td>
+</tr>
+<tr>
+<td><code>rossler</code></td>
+<td>a=0.2, b=0.2, c=5.7</td>
+</tr>
+<tr>
+<td><code>rucklidge</code></td>
+<td>k=2, alpha=6.7</td>
+</tr>
+<tr>
+<td><code>sakarya</code></td>
+<td>a=0.4, b=0.3</td>
+</tr>
+<tr>
+<td><code>shimizu_morioka</code></td>
+<td>a=0.45, B=0.75</td>
+</tr>
+<tr>
+<td><code>thomas</code></td>
+<td>b=0.208</td>
+</tr>
+<tr>
+<td><code>three_cell_cnn</code></td>
+<td>p1=1.24, p2=1.1, r=4.4, s=3.21</td>
+</tr>
+<tr>
+<td><code>wang_sun</code></td>
+<td>a=0.2, b=-0.01, c=1, d=-0.4, e=-1, f=-1</td>
+</tr>
+<tr>
+<td><code>yu_wang</code></td>
+<td>a=10, b=40, c=2, d=2.5</td>
+</tr>
+</tbody>
+</table>
+<h2 id="step-size">Step size<a class="headerlink" href="#step-size" title="Permanent link">¤</a></h2>
+<p><code>dt=0.01</code> works for all of the above systems with <code>rk4</code>. With larger step sizes, some systems can diverge (<code>dequan_li</code> and <code>yu_wang</code> do at <code>dt=0.05</code>).</p>
+<h2 id="adding-a-new-system">Adding a new system<a class="headerlink" href="#adding-a-new-system" title="Permanent link">¤</a></h2>
+<p>New systems can be added easily with the registry:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">attractors.type_defs</span><span class="w"> </span><span class="kn">import</span> <span class="n">Vector</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="nd">@SystemRegistry</span><span class="o">.</span><span class="n">register</span><span class="p">(</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>    <span class="n">name</span><span class="o">=</span><span class="s2">&quot;my_system&quot;</span><span class="p">,</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>    <span class="n">default_params</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]),</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>    <span class="n">param_names</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;a&quot;</span><span class="p">,</span> <span class="s2">&quot;b&quot;</span><span class="p">,</span> <span class="s2">&quot;c&quot;</span><span class="p">],</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>    <span class="n">init_coord</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">]),</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>    <span class="n">reference</span><span class="o">=</span><span class="s2">&quot;Sprott, J. C. (1994), case B&quot;</span><span class="p">,</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="p">)</span>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="k">def</span><span class="w"> </span><span class="nf">my_system</span><span class="p">(</span><span class="n">state</span><span class="p">:</span> <span class="n">Vector</span><span class="p">,</span> <span class="n">params</span><span class="p">:</span> <span class="n">Vector</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Vector</span><span class="p">:</span>
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>    <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">z</span> <span class="o">=</span> <span class="n">state</span>
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>    <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">c</span> <span class="o">=</span> <span class="n">params</span>
+<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">a</span> <span class="o">*</span> <span class="n">y</span> <span class="o">*</span> <span class="n">z</span><span class="p">,</span> <span class="n">x</span> <span class="o">-</span> <span class="n">b</span> <span class="o">*</span> <span class="n">y</span><span class="p">,</span> <span class="n">c</span> <span class="o">-</span> <span class="n">x</span> <span class="o">*</span> <span class="n">y</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>
+<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>
+<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="n">trajectory</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">integrate_system</span><span class="p">(</span><span class="n">SystemRegistry</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;my_system&quot;</span><span class="p">),</span> <span class="n">solver</span><span class="p">,</span> <span class="n">steps</span><span class="o">=</span><span class="mi">10000</span><span class="p">,</span> <span class="n">dt</span><span class="o">=</span><span class="mf">0.01</span><span class="p">)</span>
+</code></pre></div>
+<p>To add a system to the package itself, check out the <a href="https://github.com/vdesmond/attractors/blob/main/CONTRIBUTING.md#contributing-new-attractors">contributing guide</a>.</p>
 
 
 
