@@ -59,8 +59,9 @@ jobs:
           - { os: ubuntu-latest, python-version: "3.11" }
           - { os: ubuntu-latest, python-version: "3.12" }
           - { os: ubuntu-latest, python-version: "3.13", coverage: true }
-          - { os: macos-latest, python-version: "3.13" }
-          - { os: windows-latest, python-version: "3.13" }
+          - { os: ubuntu-latest, python-version: "3.14" }
+          - { os: macos-latest, python-version: "3.14" }
+          - { os: windows-latest, python-version: "3.14" }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v6
@@ -98,11 +99,6 @@ jobs:
 
       - name: Build sdist and wheel
         run: pipx run build
-
-      - name: Set up Python
-        uses: actions/setup-python@v6
-        with:
-          python-version: "3.13" # the runner's own Python has no prebuilt numpy<2.3
 
       - name: Smoke test the built wheel
         run: bash scripts/smoke_test_wheel.sh dist
