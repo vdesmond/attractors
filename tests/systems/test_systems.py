@@ -70,6 +70,12 @@ class TestSystemRegistry:
         with pytest.raises(ValueError, match="State vector must have length 3"):
             system.set_init_coord(invalid_state)
 
+    def test_system_copy(self):
+        """Test that changes to a system do not affect the registry"""
+        system = SystemRegistry.get("lorenz")
+        system.params[0] = 0.0
+        assert SystemRegistry.get("lorenz").params[0] == 10.0
+
     def test_invalid_system_access(self):
         """Test error handling for invalid system access"""
         with pytest.raises(KeyError, match="System nonexistent_system not found"):
