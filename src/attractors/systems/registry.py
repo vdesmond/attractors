@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from copy import deepcopy
 from dataclasses import dataclass
 from typing import Any, ClassVar, TypeVar
 
@@ -190,7 +191,7 @@ class SystemRegistry:
             name (str): Name of system to retrieve
 
         Returns:
-            System: Registered System instance
+            System: Copy of the registered System instance
 
         Raises:
             KeyError: If system name is not found
@@ -199,7 +200,7 @@ class SystemRegistry:
             msg = f"System {name} not found"
             raise KeyError(msg)
         logger.debug("Getting system: %s", name)
-        return cls._systems[name]
+        return deepcopy(cls._systems[name])
 
     @classmethod
     def list_systems(cls) -> list[str]:

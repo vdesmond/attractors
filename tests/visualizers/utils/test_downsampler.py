@@ -68,14 +68,11 @@ class TestDownsampler:
         assert len(result) > 0
         assert result.shape[1] == 3
 
-    def test_deterministic_uniform(self, sample_trajectory):
-        """Test that uniform downsampling is deterministic"""
-        result1 = _downsample_trajectory(
-            sample_trajectory, compression=0.5, method=CompressionMethod.UNIFORM
-        )
-        result2 = _downsample_trajectory(
-            sample_trajectory, compression=0.5, method=CompressionMethod.UNIFORM
-        )
+    @pytest.mark.parametrize("method", list(CompressionMethod))
+    def test_deterministic(self, sample_trajectory, method):
+        """Test that downsampling is deterministic"""
+        result1 = _downsample_trajectory(sample_trajectory, compression=0.5, method=method)
+        result2 = _downsample_trajectory(sample_trajectory, compression=0.5, method=method)
 
         assert np.array_equal(result1, result2)
 

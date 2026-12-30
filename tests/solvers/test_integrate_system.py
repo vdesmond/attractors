@@ -56,6 +56,7 @@ class TestCore:
         assert trajectory.dtype == np.float64
         assert time.dtype == np.float64
         assert np.allclose(time, np.arange(steps) * dt)
+        assert np.array_equal(trajectory[0], lorenz_system.init_coord)
 
         assert not np.any(np.isnan(trajectory))
         assert not np.any(np.isinf(trajectory))

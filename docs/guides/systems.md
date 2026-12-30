@@ -32,14 +32,7 @@ The parameters should be in the same order as `system.param_names`.
 
 !!! note
 
-    `SystemRegistry.get` returns the same instance every time, so any changes will persist. To keep the defaults, create a copy instead:
-
-    ```python
-    from dataclasses import replace
-
-    system = SystemRegistry.get("rossler")
-    custom = replace(system, params=np.array([0.1, 0.1, 14.0]))
-    ```
+    `SystemRegistry.get` returns a new copy every time, so any changes only apply to that copy.
 
 ## Available systems
 

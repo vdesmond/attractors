@@ -80,7 +80,8 @@ def _downsample_trajectory(
             importance = 0.8 * (importance / np.maximum(importance.max(), 1e-10)) + 0.2
 
         probabilities = importance / np.sum(importance)
-        indices = np.random.choice(n_points, size=target_points, replace=False, p=probabilities)
+        rng = np.random.default_rng(0)
+        indices = rng.choice(n_points, size=target_points, replace=False, p=probabilities)
         return trajectory[np.sort(indices)]
 
     indices = np.linspace(0, n_points - 1, target_points, dtype=int)

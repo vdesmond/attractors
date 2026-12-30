@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from typing import Any
 
+import numpy as np
+
 from attractors.type_defs import Vector
 from attractors.visualizers.base import BasePlotter
 
@@ -36,7 +38,7 @@ class StaticPlotter(BasePlotter):
         line_kwargs = line_kwargs or {"linewidth": 1, "antialiased": True}
 
         n = len(trajectory)
-        segment_size = n // self.num_segments
+        bounds = np.linspace(0, n, self.num_segments + 1, dtype=int)
         overlap = segment_overlap
 
         segments = []
@@ -44,8 +46,8 @@ class StaticPlotter(BasePlotter):
         color_segments = []
 
         for i in range(self.num_segments):
-            start_idx = max(0, i * segment_size - overlap)
-            end_idx = min(n, (i + 1) * segment_size + overlap)
+            start_idx = max(0, bounds[i] - overlap)
+            end_idx = min(n, bounds[i + 1] + overlap)
             segments.append(trajectory[start_idx:end_idx])
             color_segments.append(color_values[start_idx:end_idx])
 

@@ -1,3 +1,26 @@
+<a name="v2.1.0"></a>
+# [attractors v2.1.0](https://github.com/vdesmond/attractors/releases/tag/v2.1.0) - December 2026
+
+## Breaking Changes
+- `integrate_system` returns trajectories that start at the initial state. They used to start one step later
+- `SystemRegistry.get` returns a new copy each time, so changing a system no longer affects later calls
+- Plotters raise an error for invalid arguments when they are created
+
+## Fixes
+- Corrected the `rk5` coefficients. Results from `rk5` will differ from earlier versions
+- `color_by` now works in animated plots
+- Animated plots no longer leave gaps between segments or rotate more than once per frame
+- Static and animated plots include the last points of the trajectory
+- Downsampling gives the same result every time
+
+## Other Changes
+- Support for newer versions of numpy, including on Python 3.14
+- Removed `setuptools` as a dependency
+- `integrate_system` logs at debug level
+
+[Changes][v2.1.0]
+
+
 <a name="v2.0.0"></a>
 # [attractors v2.0.0](https://github.com/vdesmond/attractors/releases/tag/2.0.0) - January 2025
 
@@ -119,6 +142,7 @@ A complete rewrite of the attractors package. Read my quick note on the migratio
 [Changes][1.0.0]
 
 
+[v2.1.0]: https://github.com/vdesmond/attractors/compare/v2.0.2...v2.1.0
 [v2.0.0]: https://github.com/vdesmond/attractors/compare/1.4.1...v2.0.0
 [1.4.0]: https://github.com/vdesmond/attractors/compare/1.3.0...1.4.0
 [1.3.0]: https://github.com/vdesmond/attractors/compare/1.2.0...1.3.0

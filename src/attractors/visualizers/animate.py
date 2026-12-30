@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 import typing
 from collections.abc import Callable, Sequence
 from typing import Any, TypedDict
@@ -55,8 +56,9 @@ class AnimatedPlotter(BasePlotter):
         rotate_view = typing.cast(Callable[[Axes3D], None] | None, kwargs.get("rotate_view"))
 
         self._setup_plot()
-        segment_length = len(trajectory) // self.num_segments
-        colors = self.theme.colormap(np.linspace(0, 1, self.num_segments))
+        bounds = np.linspace(0, len(trajectory), self.num_segments + 1, dtype=int)
+        color_values = self._get_color_values(trajectory)
+        colors = self.theme.colormap(color_values[bounds[:-1]])
         lines: list[Line3D] = [
             self.ax.plot([], [], [], "-", c=color, **self.line_kwargs)[0] for color in colors
         ]
@@ -68,21 +70,19 @@ class AnimatedPlotter(BasePlotter):
 
         def update(frame: int) -> Sequence[Line3D]:
             frame = frame * self.speed
-            active_segments = min(frame // segment_length + 1, self.num_segments)
 
             for i in range(self.num_segments):
-                if i < active_segments:
-                    start_idx = i * segment_length
-                    end_idx = min(start_idx + segment_length, frame + 1)
+                if bounds[i] <= frame:
+                    start_idx = bounds[i]
+                    end_idx = min(bounds[i + 1], frame) + 1
                     lines[i].set_data_3d(
                         trajectory[start_idx:end_idx, 0],
                         trajectory[start_idx:end_idx, 1],
                         trajectory[start_idx:end_idx, 2],
                     )
 
-                ax: Axes3D = self.ax
-                if rotate_view is not None:
-                    rotate_view(ax)
+            if rotate_view is not None:
+                rotate_view(self.ax)
 
             return lines
 
@@ -90,7 +90,7 @@ class AnimatedPlotter(BasePlotter):
             self.fig,
             update,
             init_func=init,
-            frames=len(trajectory) // self.speed,
+            frames=math.ceil((len(trajectory) - 1) / self.speed) + 1,
             interval=interval,
             **self.anim_kwargs,
         )

@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from collections.abc import Callable
 from typing import Any
 
 from matplotlib import pyplot as plt
@@ -52,8 +51,10 @@ class BasePlotter(ABC):
             fig_kwargs (dict[str, Any] | None): Additional arguments for matplotlib figure
 
         Raises:
-            ValueError: If color_by is not a valid option or ColorMapper instance
+            ValueError: If num_segments or color_cycles is not positive, or color_by is invalid
         """  # noqa: E501
+        self._validate_inputs(num_segments, color_cycles, color_by)
+
         self.color_mapper: ColorMapper
         self.system = system
         self.theme = theme
@@ -62,10 +63,6 @@ class BasePlotter(ABC):
         self.fig_kwargs = fig_kwargs or {}
 
         if isinstance(color_by, str):
-            if color_by not in self.VALID_COLOR_OPTIONS:
-                msg = f"color_by must be one of {self.VALID_COLOR_OPTIONS} or a ColorMapper"
-                raise ValueError(msg)
-
             if color_by == "time":
                 self.color_mapper = TimeColorMapper()
             elif color_by == "velocity":
@@ -76,7 +73,7 @@ class BasePlotter(ABC):
             self.color_mapper = color_by
 
     def _validate_inputs(
-        self, num_segments: int, color_cycles: float, color_by: str | Callable[[Vector], Vector]
+        self, num_segments: int, color_cycles: float, color_by: str | ColorMapper
     ) -> None:
         """
         Validate initialization parameters.
@@ -84,7 +81,7 @@ class BasePlotter(ABC):
         Args:
             num_segments (int): Number of segments for visualization
             color_cycles (float): Number of color cycles through the palette
-            color_by (str | Callable[[Vector], Vector]): Color mapping strategy
+            color_by (str | ColorMapper): Color mapping strategy
 
         Raises:
             ValueError: If parameters are invalid
@@ -94,8 +91,8 @@ class BasePlotter(ABC):
         if color_cycles <= 0:
             raise ValueError("color_cycles must be positive")
         if isinstance(color_by, str) and color_by not in self.VALID_COLOR_OPTIONS:
-            error_message = f"color_by must be one of {self.VALID_COLOR_OPTIONS} or a callable"
-            raise ValueError(error_message)
+            msg = f"color_by must be one of {self.VALID_COLOR_OPTIONS} or a ColorMapper"
+            raise ValueError(msg)
 
     def _setup_plot(self) -> None:
         """Configure matplotlib figure and 3D axes with theme settings."""
