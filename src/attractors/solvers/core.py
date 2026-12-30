@@ -29,9 +29,9 @@ def _integrate_trajectory_impl(
     current = init_coord.copy()
 
     for i in range(steps):
-        current = solver_step(system_func, current, params, dt)
         trajectory[i] = current
         time[i] = i * dt
+        current = solver_step(system_func, current, params, dt)
 
     return trajectory, time
 
@@ -48,7 +48,7 @@ def integrate_system(
     Args:
         system (System): System to integrate
         solver (Solver): Numerical solver to use for integration
-        steps (int): Number of integration steps
+        steps (int): Number of points in the trajectory, including the initial state
         dt (float): Time step size
         use_jit (bool | None): Whether to use Numba JIT compilation. Defaults to True.
 
@@ -68,8 +68,8 @@ def integrate_system(
 
     jit_enabled = True if use_jit is None else use_jit
     logger.debug("JIT enabled: %s", jit_enabled)
-    logger.info("Integrating system: %s with solver: %s", system, solver)
-    logger.info("Steps: %d, dt: %.6g", steps, dt)
+    logger.debug("Integrating system: %s with solver: %s", system, solver)
+    logger.debug("Steps: %d, dt: %.6g", steps, dt)
 
     if jit_enabled is True:
         integrate_func = _integrate_trajectory_jitted
